@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8" />
+    <title>Online Reaction Test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+        :root {
+            --bg: #050814;
+            --card: #0b1020;
+            --accent: #22c55e;
+            --accent-soft: #172a1e;
+            --danger: #ef4444;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            background: radial-gradient(circle at top, #18254a 0, #050814 50%, #020308 100%);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text);
+        }
+
+        .app {
+            width: 100%;
+            max-width: 960px;
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 780px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(5, 8, 20, 0.96);
+            border-radius: 18px;
+            padding: 16px 14px;
+            box-shadow:
+                0 18px 40px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .game-screen {
+            margin-top: 6px;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+
+        .status-bar {
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            background: linear-gradient(90deg, rgba(34, 197, 94, 0.16), transparent);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+        }
+
+        .status-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #6b7280;
+            box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9);
+        }
+
+        .status-dot.wait {
+            background: #f59e0b;
+        }
+
+        .status-dot.go {
+            background: var(--accent);
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+        }
+
+        .status-dot.early {
+            background: var(--danger);
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.9);
+        }
+
+        .status-text {
+            color: var(--muted);
+        }
+
+        .status-value {
+            font-weight: 600;
+        }
+
+        .screen {
+            height: 230px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 18px;
+            cursor: pointer;
+            background: radial-gradient(circle at top, #111827, #020617);
+            transition: background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .screen.wait {
+            background: radial-gradient(circle at top, #3f3f1f, #020617);
+        }
+
+        .screen.go {
+            background: radial-gradient(circle at top, #14532d, #022c22);
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .screen.early {
+            background: radial-gradient(circle at top, #7f1d1d, #020617);
+        }
+
+        .screen h1 {
+            margin: 0 0 8px;
+            font-size: 26px;
+        }
+
+        .screen p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .reaction-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .hint {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .game-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--muted);
+            gap: 8px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stats span {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .label {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .value {
+            font-size: 13px;
+            font-weight: 600;
+            color: #e5e7eb;
+        }
+
+        .primary-btn {
+            border: none;
+            outline: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--accent);
+            color: #052e16;
+            box-shadow:
+                0 0 0 1px rgba(15, 23, 42, 0.9),
+                0 10px 18px rgba(34, 197, 94, 0.35);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .primary-btn:active {
+            transform: translateY(1px);
+            box-shadow:
+                0 0 0 1px rgba(15, 23, 42, 0.9),
+                0 4px 10px rgba(34, 197, 94, 0.25);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+            align-items: center;
+        }
+
+        .input {
+            flex: 1;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            background: rgba(15, 23, 42, 0.9);
+            padding: 7px 11px;
+            font-size: 13px;
+            color: var(--text);
+            outline: none;
+        }
+
+        .input::placeholder {
+            color: #6b7280;
+        }
+
+        .small-btn {
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--muted);
+            padding: 6px 10px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .small-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Лидеры */
+        .leaders-list {
+            margin-top: 8px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .leader-row {
+            display: grid;
+            grid-template-columns: 32px 1fr auto;
+            align-items: center;
+            padding: 6px 6px;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .leader-row:nth-child(odd) {
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        .leader-row:nth-child(even) {
+            background: rgba(15, 23, 42, 0.4);
+        }
+
+        .place {
+            font-weight: 600;
+            color: #9ca3af;
+            text-align: center;
+        }
+
+        .leader-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .leader-score {
+            font-weight: 600;
+            color: #bbf7d0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .empty-text {
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <!-- Левая часть: игра -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Online Reaction Test</div>
+                    <div class="card-subtitle">Жди зелёный и жми как можно быстрее</div>
+                </div>
+                <div class="badge">live • рейтинг</div>
+            </div>
+
+            <div class="input-row">
+                <input id="nameInput" class="input" placeholder="Никнейм для таблицы лидеров" maxlength="20" />
+                <button id="saveNameBtn" class="small-btn" type="button">OK</button>
+            </div>
+
+            <div style="margin-top: 4px; font-size: 11px; color: var(--muted);">
+                Ник сохраняется в браузере. Результаты уходят на сервер и попадают в рейтинг.
+            </div>
+
+            <div class="game-screen">
+                <div class="status-bar">
+                    <div class="status-label">
+                        <div id="statusDot" class="status-dot"></div>
+                        <div class="status-text" id="statusText">Нажми на поле, чтобы начать</div>
+                    </div>
+                    <div class="status-value" id="statusSmall">–</div>
+                </div>
+
+                <div id="screen" class="screen">
+                    <div id="screenContent">
+                        <h1>Тапни, чтобы стартовать</h1>
+                        <p>Сначала экран тёмный. Когда загорится зелёный — жми как можно быстрее.</p>
+                        <div class="hint">Задержка случайная: 1–3 секунды.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-footer">
+                <div class="stats">
+                    <span>
+                        <span class="label">Лучший (локально)</span>
+                        <span class="value" id="bestValue">–</span>
+                    </span>
+                    <span>
+                        <span class="label">Последний</span>
+                        <span class="value" id="lastValue">–</span>
+                    </span>
+                </div>
+                <button id="resetBtn" class="primary-btn" type="button">
+                    Сброс
+                </button>
+            </div>
+        </div>
+
+        <!-- Правая часть: лидеры -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Топ игроков</div>
+                    <div class="card-subtitle">Лучшее время (меньше — лучше)</div>
+                </div>
+                <button id="refreshBtn" class="small-btn" type="button">Обновить</button>
+            </div>
+
+            <div id="leadersContainer" class="leaders-list">
+                <!-- Сюда будут подставляться строки -->
+            </div>
+            <div id="leadersEmpty" class="empty-text">
+                Пока нет результатов. Сыграй и стань первым в рейтинге.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === НАСТРОЙКА API ===
+        // Если backend на этом же компе:
+        const API_BASE = "http://localhost:8000";
+
+        // === ЭЛЕМЕНТЫ ===
+        const screen = document.getElementById("screen");
+        const screenContent = document.getElementById("screenContent");
+        const statusDot = document.getElementById("statusDot");
+        const statusText = document.getElementById("statusText");
+        const statusSmall = document.getElementById("statusSmall");
+        const bestValueEl = document.getElementById("bestValue");
+        const lastValueEl = document.getElementById("lastValue");
+        const resetBtn = document.getElementById("resetBtn");
+        const refreshBtn = document.getElementById("refreshBtn");
+        const leadersContainer = document.getElementById("leadersContainer");
+        const leadersEmpty = document.getElementById("leadersEmpty");
+        const nameInput = document.getElementById("nameInput");
+        const saveNameBtn = document.getElementById("saveNameBtn");
+
+        // === СОСТОЯНИЯ ===
+        const STATE_IDLE = "idle";
+        const STATE_WAITING = "waiting";
+        const STATE_GO = "go";
+        const STATE_EARLY = "early";
+
+        let state = STATE_IDLE;
+        let timerId = null;
+        let startTime = null;
+        let bestTimeLocal = null;
+        let lastTime = null;
+
+        // === НИК ===
+        function loadName() {
+            const stored = localStorage.getItem("reaction_name");
+            if (stored) {
+                nameInput.value = stored;
+            }
+        }
+
+        function saveName() {
+            const value = nameInput.value.trim();
+            if (!value) return;
+            localStorage.setItem("reaction_name", value);
+        }
+
+        saveNameBtn.addEventListener("click", saveName);
+        nameInput.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+                saveName();
+                nameInput.blur();
+            }
+        });
+
+        loadName();
+
+        // === ЛОКАЛЬНЫЙ РЕКОРД ===
+        (function initBest() {
+            const stored = localStorage.getItem("reaction_best_ms");
+            if (stored) {
+                bestTimeLocal = Number(stored);
+                bestValueEl.textContent = (bestTimeLocal / 1000).toFixed(3) + " c";
+            }
+        })();
+
+        function setState(newState) {
+            state = newState;
+            screen.classList.remove("wait", "go", "early");
+            statusDot.className = "status-dot";
+
+            if (state === STATE_IDLE) {
+                statusText.textContent = "Нажми на поле, чтобы начать";
+                statusSmall.textContent = lastTime
+                    ? (lastTime / 1000).toFixed(3) + " c"
+                    : "–";
+                screenContent.innerHTML = `
+          <h1>Тапни, чтобы стартовать</h1>
+          <p>Жди зелёный экран, не нажимай раньше.</p>
+          <div class="hint">Лучшее время: ${bestTimeLocal ? (bestTimeLocal / 1000).toFixed(3) + " c" : "–"
+                    }</div>
+        `;
+            }
+
+            if (state === STATE_WAITING) {
+                screen.classList.add("wait");
+                statusDot.classList.add("wait");
+                statusText.textContent = "Жди зелёный...";
+                statusSmall.textContent = "–";
+                screenContent.innerHTML = `
+          <h1>Жди…</h1>
+          <p>Не нажимай, пока экран не станет зелёным.</p>
+        `;
+            }
+
+            if (state === STATE_GO) {
+                screen.classList.add("go");
+                statusDot.classList.add("go");
+                statusText.textContent = "ЖМИ!";
+                statusSmall.textContent = "Идёт измерение";
+                screenContent.innerHTML = `
+          <h1>ЖМИ!</h1>
+          <p>Тапни как можно быстрее.</p>
+        `;
+            }
+
+            if (state === STATE_EARLY) {
+                screen.classList.add("early");
+                statusDot.classList.add("early");
+                statusText.textContent = "Слишком рано";
+                statusSmall.textContent = "–";
+                screenContent.innerHTML = `
+          <h1>Рано 😅</h1>
+          <p>Ты нажал до зелёного. Попробуй ещё раз.</p>
+          <div class="hint">Дождись смены цвета.</div>
+        `;
+            }
+        }
+
+        function startRound() {
+            if (timerId) {
+                clearTimeout(timerId);
+                timerId = null;
+            }
+            setState(STATE_WAITING);
+
+            const delay = 1000 + Math.random() * 2000; // 1–3 секунды
+
+            timerId = setTimeout(() => {
+                timerId = null;
+                setState(STATE_GO);
+                startTime = performance.now();
+            }, delay);
+        }
+
+        async function sendScoreToServer(reactionMs) {
+            const name = (nameInput.value || "").trim();
+            if (!name) return; // если нет ника — не отправляем
+
+            try {
+                await fetch(API_BASE + "/api/score", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        name,
+                        score_ms: Math.round(reactionMs),
+                    }),
+                });
+                // после отправки обновим таблицу лидеров
+                loadLeaders();
+            } catch (e) {
+                console.log("Ошибка отправки результата", e);
+            }
+        }
+
+        function handleTap() {
+            if (state === STATE_IDLE) {
+                startRound();
+                return;
+            }
+
+            if (state === STATE_WAITING) {
+                if (timerId) {
+                    clearTimeout(timerId);
+                    timerId = null;
+                }
+                setState(STATE_EARLY);
+                setTimeout(() => setState(STATE_IDLE), 900);
+                return;
+            }
+
+            if (state === STATE_GO) {
+                const now = performance.now();
+                const reaction = now - startTime;
+                lastTime = reaction;
+                lastValueEl.textContent = (reaction / 1000).toFixed(3) + " c";
+
+                // локальный рекорд
+                if (bestTimeLocal === null || reaction < bestTimeLocal) {
+                    bestTimeLocal = reaction;
+                    bestValueEl.textContent = (reaction / 1000).toFixed(3) + " c";
+                    localStorage.setItem("reaction_best_ms", String(bestTimeLocal));
+                }
+
+                statusText.textContent = "Результат";
+                statusSmall.textContent = (reaction / 1000).toFixed(3) + " c";
+
+                screenContent.innerHTML = `
+          <div class="reaction-value">${(reaction / 1000).toFixed(3)} c</div>
+          <p>Твой текущий результат.</p>
+          <div class="hint">
+            Лучший локально: ${bestTimeLocal ? (bestTimeLocal / 1000).toFixed(3) + " c" : "–"
+                    }<br/>
+            Ник: ${(nameInput.value || "").trim() || "не указан"}
+          </div>
+        `;
+
+                // отправка на сервер
+                sendScoreToServer(reaction);
+
+                setTimeout(() => setState(STATE_IDLE), 800);
+                return;
+            }
+
+            if (state === STATE_EARLY) {
+                // игнор
+                return;
+            }
+        }
+
+        screen.addEventListener("click", handleTap);
+
+        resetBtn.addEventListener("click", () => {
+            bestTimeLocal = null;
+            localStorage.removeItem("reaction_best_ms");
+            bestValueEl.textContent = "–";
+        });
+
+        // === ЛИДЕРЫ ===
+        async function loadLeaders() {
+            try {
+                const res = await fetch(API_BASE + "/api/leaders");
+                const data = await res.json();
+                const leaders = data.leaders || [];
+
+                leadersContainer.innerHTML = "";
+                if (!leaders.length) {
+                    leadersEmpty.style.display = "block";
+                    return;
+                }
+                leadersEmpty.style.display = "none";
+
+                leaders.forEach((item) => {
+                    const row = document.createElement("div");
+                    row.className = "leader-row";
+                    row.innerHTML = `
+            <div class="place">#${item.place}</div>
+            <div class="leader-name">${item.name}</div>
+            <div class="leader-score">${(item.best_ms / 1000).toFixed(3)} c</div>
+          `;
+                    leadersContainer.appendChild(row);
+                });
+            } catch (e) {
+                console.log("Ошибка загрузки лидеров", e);
+            }
+        }
+
+        refreshBtn.addEventListener("click", loadLeaders);
+
+        // автообновление каждые 20 секунд
+        setInterval(loadLeaders, 20000);
+
+        // стартовое состояние
+        setState(STATE_IDLE);
+        loadLeaders();
+    </script>
+</body>
+
+</html>
